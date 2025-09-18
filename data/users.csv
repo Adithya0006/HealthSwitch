@@ -1,0 +1,2 @@
+username,password,role
+admin,scrypt:32768:8:1$D1kt4VTanqmcB4al$24c9fae546be135e7778a8ebbd3a4f0dac65fb3cd9a6693daf599264e1fb3ac85b2cf822662b94105191c9936b467d28acacb1be925031795339321a0d4924fc,admin

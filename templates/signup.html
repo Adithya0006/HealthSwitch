@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    
+    <!-- Google Fonts from the Login Page for consistency -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- THEME FROM LOGIN.HTML -->
+    <style>
+        /* ---  Global Styles & Animated Background --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #0f172a; 
+            background-image: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden; 
+        }
+
+        .background-animations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .background-animations span {
+            position: absolute;
+            display: block;
+            list-style: none;
+            bottom: -150px;
+            animation: floatUp 25s infinite linear;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(0) rotate(0deg); opacity: 1; }
+            to { transform: translateY(-120vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Vibrant & Colorful Medicines */
+        .background-animations span:nth-child(1) { left: 25%; width: 40px; height: 40px; background-color: rgba(52, 152, 219, 0.7); animation-duration: 20s; animation-delay: 0s; border-radius: 50%; }
+        .background-animations span:nth-child(2) { left: 10%; width: 25px; height: 50px; background-color: rgba(231, 76, 60, 0.8); animation-duration: 18s; animation-delay: 2s; border-radius: 25px; }
+        .background-animations span:nth-child(3) { left: 70%; width: 30px; height: 30px; background-color: rgba(241, 243, 244, 0.8); animation-duration: 28s; animation-delay: 4s; border-radius: 50%; }
+        .background-animations span:nth-child(4) { left: 40%; width: 60px; height: 60px; background-color: rgba(72, 187, 120, 0.6); animation-duration: 15s; animation-delay: 0s; border-radius: 50%; }
+        .background-animations span:nth-child(5) { left: 65%; width: 20px; height: 40px; background-color: rgba(241, 196, 15, 0.7); animation-duration: 22s; animation-delay: 7s; border-radius: 20px; }
+        
+        /* --- Form Container (Glassmorphism) --- */
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* --- Form Elements Styling --- */
+        .input-group { margin-bottom: 20px; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #ffffff;
+            font-family: 'Lato', sans-serif;
+            transition: all 0.3s;
+        }
+        input::placeholder { color: rgba(255, 255, 255, 0.7); }
+        input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        button[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            background: #4a90e2;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        button[type="submit"]:hover {
+            background: #357abd;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+        }
+
+        /* --- Links and Helper Text --- */
+        .login-link {
+            margin-top: 25px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .login-link a {
+            color: #87ceeb;
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+        .login-link a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* --- Flash Messages Styling --- */
+        .flash-messages { width: 100%; margin-bottom: 20px; }
+        .alert {
+            padding: 15px; border-radius: 8px; font-size: 0.95rem; text-align: center;
+            color: #ffffff; border: 1px solid rgba(255,255,255,0.3);
+        }
+        .alert-danger, .alert.danger { background-color: rgba(192, 57, 43, 0.8); }
+        .alert-success, .alert.success { background-color: rgba(39, 174, 96, 0.8); }
+    </style>
+</head>
+<body>
+    <!-- The animated background, same as login page -->
+    <div class="background-animations">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- The main sign-up form card -->
+    <div class="form-container">
+        <h2>Create Account</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="enter mail id" required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <div class="input-group">
+                <button type="submit">Sign Up</button>
+            </div>
+        </form>
+        <p class="login-link">
+            Already have an account? <a href="{{ url_for('login') }}">Login</a>
+        </p>
+    </div>
+
+</body>
+</html>

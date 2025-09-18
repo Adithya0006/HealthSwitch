@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthSwitch Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-danger { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <h2>Welcome, {{ username }} 👋</h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <h3>Find Alternative Medicines</h3>
+    <form method="POST">
+        <label for="medicine">Select a Medicine:</label><br>
+        <input type="text" name="medicine" list="medicine-list" placeholder="Type medicine name..." required>
+        <datalist id="medicine-list">
+            {% for med in medicines %}
+                <option value="{{ med }}">
+            {% endfor %}
+        </datalist>
+        <br><br>
+        <button type="submit">Get Alternatives</button>
+    </form>
+
+    {% if selected_medicine_name %}
+        <h4>Results for: <em>{{ selected_medicine_name }}</em></h4>
+        <ul>
+            {% for rec in recommendations %}
+                <li>{{ rec }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <hr>
+
+    <a href="{{ url_for('feedback') }}">Give Feedback</a>
+    
+    {% if session['role'] in ['user', 'admin'] %}
+        | <a href="{{ url_for('logout') }}">Logout</a>
+    {% endif %}
+
+</body>
+</html>

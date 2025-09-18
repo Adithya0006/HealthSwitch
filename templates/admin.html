@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <!-- Bootstrap for Grid -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Fonts and Icons to match other pages -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- UNIFIED THEME -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Lato', sans-serif; background-color: #0f172a; background-image: radial-gradient(circle, #1e293b 0%, #0f172a 100%); color: #e0e0e0; padding-bottom: 50px; overflow-x: hidden; }
+        .background-animations { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .background-animations span { position: absolute; display: block; list-style: none; bottom: -150px; animation: floatUp 25s infinite linear; border-radius: 50%;}
+        @keyframes floatUp { from { transform: translateY(0) rotate(0deg); opacity: 1; } to { transform: translateY(-120vh) rotate(720deg); opacity: 0; } }
+        .background-animations span:nth-child(1) { left: 15%; width: 40px; height: 40px; background-color: rgba(52, 152, 219, 0.7); animation-duration: 20s; }
+        .background-animations span:nth-child(2) { left: 5%; width: 25px; height: 50px; background-color: rgba(231, 76, 60, 0.8); animation-duration: 18s; animation-delay: 2s; border-radius: 25px; }
+        .background-animations span:nth-child(3) { left: 80%; width: 30px; height: 30px; background-color: rgba(241, 243, 244, 0.8); animation-duration: 28s; animation-delay: 4s; }
+        .background-animations span:nth-child(4) { left: 40%; width: 60px; height: 60px; background-color: rgba(72, 187, 120, 0.6); animation-duration: 15s; }
+        .background-animations span:nth-child(5) { left: 65%; width: 20px; height: 40px; background-color: rgba(241, 196, 15, 0.7); animation-duration: 22s; animation-delay: 7s; border-radius: 20px; }
+        .background-animations span:nth-child(6) { left: 90%; width: 50px; height: 50px; background-color: rgba(52, 152, 219, 0.5); animation-duration: 35s; animation-delay: 3s; }
+        .admin-container { width: 95%; max-width: 1400px; margin: 40px auto; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); padding: 40px; }
+        h2, h3 { font-family: 'Playfair Display', serif; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 15px; margin-bottom: 20px; }
+        h3 { font-size: 1.5rem; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: transparent; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+        th { background-color: rgba(255, 255, 255, 0.1); font-weight: bold; }
+        tr:hover { background-color: rgba(255, 255, 255, 0.05); }
+        .alert { border-radius: 8px; color: #ffffff; border: 1px solid rgba(255,255,255,0.3); }
+        .alert.success { background-color: rgba(39, 174, 96, 0.8); }
+        .alert.danger { background-color: rgba(192, 57, 43, 0.8); }
+        .alert.info { background-color: rgba(41, 128, 185, 0.8); }
+        .btn, .logout, .download-btn { display: inline-block; margin-top: 10px; padding: 10px 20px; text-decoration: none; font-weight: bold; border-radius: 8px; transition: all 0.3s ease; border: none; cursor: pointer; color: white; }
+        .logout { background-color: #c0392b; }
+        .logout:hover { background-color: #e74c3c; transform: translateY(-2px); }
+        .download-btn { background-color: #2980b9; }
+        .download-btn:hover { background-color: #3498db; transform: translateY(-2px); }
+        .btn-primary { background-color: #4a90e2; }
+        .btn-primary:hover { background-color: #357abd; transform: translateY(-2px); }
+        input[type="file"] { color: #ccc; }
+        input[type="file"]::file-selector-button { background: #4a90e2; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: background-color 0.2s; }
+        input[type="file"]::file-selector-button:hover { background: #357abd; }
+        .chart-container { position: relative; width: 100%; margin-bottom: 30px; padding: 20px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .chart-container img { border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="background-animations">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="admin-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h2>Admin Dashboard</h2>
+        <p><strong>Total Registered Users:</strong> {{ user_count }}</p>
+
+        <!-- CHART GRID LAYOUT -->
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Model Accuracy Trend</h3>
+                    <div style="width: 100%; overflow-x: auto;">
+                        <div id="barChartWrapper" style="position: relative; height: 350px;">
+                            <canvas id="modelPerformanceBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Performance Rate Breakdown</h3>
+                    <div style="width: 100%; overflow-x: auto;">
+                        <div id="lineChartWrapper" style="position: relative; height: 350px;">
+                           <canvas id="modelPerformanceLineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Dataset Distribution by Form</h3>
+                    <div style="position: relative; height: 350px; margin: 0 auto; max-width: 350px;">
+                        <canvas id="dataDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Hyperparameter Drift (Alpha)</h3>
+                     <div style="position: relative; height: 350px;">
+                        <canvas id="alphaDriftChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Model Confusion Analysis</h3>
+                    <img src="{{ url_for('static', filename='confusion_matrix.png') }}?v={{ range(1, 100000) | random }}" alt="Confusion Matrix" style="width: 100%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <p style="display:none; text-align:center;">Confusion Matrix not found. Please train the model to generate it.</p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h3>Model Similarity Analysis</h3>
+                    <img src="{{ url_for('static', filename='similarity_heatmap.png') }}?v={{ range(1, 100000) | random }}" alt="Similarity Heatmap" style="width: 100%;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <p style="display:none; text-align:center;">Heatmap not found. Please train the model to generate it.</p>
+                </div>
+            </div>
+        </div>
+        
+        <h3>Model Performance Details</h3>
+        {% if model_metrics %}
+            <table>
+                <thead><tr><th>Timestamp</th><th>Metric Name</th><th>Value</th><th>Details</th></tr></thead>
+                <tbody>
+                    {% for timestamp, name, value, notes in model_metrics %}
+                        <tr>
+                            <td>{{ timestamp.split('.')[0] }}</td>
+                            <td>{{ name }}</td>
+                            <td>{{ "%.2f"|format(value) if value is not none else 'N/A' }}</td>
+                            <td>{{ notes }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('download_missed_predictions') }}" class="download-btn" style="margin-right: 15px; margin-bottom: 20px;">Download Missed Predictions CSV</a>
+        {% else %}
+            <p>No model performance metrics available yet.</p>
+        {% endif %}
+
+        <h3>Retrain Recommendation Model</h3>
+        <form action="{{ url_for('upload_and_retrain') }}" method="post" enctype="multipart/form-data">
+            <input type="file" name="medicines_file" accept=".csv" required>
+            <button type="submit" class="btn btn-primary">Upload and Process</button>
+        </form>
+
+        <h3>User Feedback</h3>
+        {% if feedbacks %}
+            <table>
+                <thead><tr><th>Username</th><th>Feedback</th></tr></thead>
+                <tbody>
+                    {% for user, comment in feedbacks %}
+                        <tr><td>{{ user }}</td><td>{{ comment }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('download_feedback') }}" class="download-btn">Download Feedback</a>
+        {% else %}
+            <p>No feedback submitted yet.</p>
+        {% endif %}
+
+        <a href="{{ url_for('logout') }}" class="logout">Logout</a>
+    </div>
+
+    <!-- Data passed from Flask to JavaScript -->
+    <script id="chart-data" type="application/json">{{ recent_successful_evaluations_for_plot | tojson | safe }}</script>
+    <script id="distribution-data" type="application/json">{{ form_counts | tojson | safe }}</script>
+    <script id="alpha-drift-data" type="application/json">{{ alpha_drift_data | tojson | safe }}</script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chartTextColor = '#e0e0e0';
+
+        function showMessageInContainer(canvas, message) {
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            container.innerHTML = `<p style="text-align:center; padding-top: 50px;">${message}</p>`;
+        }
+        
+        // --- Performance Charts ---
+        const barChartCanvas = document.getElementById('modelPerformanceBarChart');
+        if (barChartCanvas) {
+            let perfData; try { perfData = JSON.parse(document.getElementById('chart-data').textContent || '[]'); } catch (e) { perfData = []; }
+            if (perfData.length > 0) {
+                const evaluationsByRun = {};
+                perfData.forEach(item => { const ts = item[0].split('.')[0]; if (!evaluationsByRun[ts]) { evaluationsByRun[ts] = { hits: 0, misses: 0 }; } if (item[2] === 1.0) evaluationsByRun[ts].hits++; else if (item[2] === 0.0) evaluationsByRun[ts].misses++; });
+                let sortedRunTimestamps = Object.keys(evaluationsByRun).sort();
+                if (sortedRunTimestamps.length > 0) {
+                    const MAX_RUNS_TO_PLOT = 50; if (sortedRunTimestamps.length > MAX_RUNS_TO_PLOT) { sortedRunTimestamps = sortedRunTimestamps.slice(-MAX_RUNS_TO_PLOT); }
+                    const barWidth = 60; const chartWidth = sortedRunTimestamps.length * barWidth;
+                    document.getElementById('barChartWrapper').style.width = `${chartWidth}px`;
+                    document.getElementById('lineChartWrapper').style.width = `${chartWidth}px`;
+                    const labels = sortedRunTimestamps.map(ts => new Date(ts.replace(' ', 'T') + 'Z').toLocaleString());
+                    const accuracyData = [], hitRateData = [], missRateData = [];
+                    sortedRunTimestamps.forEach(ts => { const run = evaluationsByRun[ts]; const total = run.hits + run.misses; const acc = (total > 0) ? (run.hits / total) * 100 : 0; accuracyData.push(acc); hitRateData.push(acc); missRateData.push((total > 0) ? (run.misses / total) * 100 : 0); });
+                    const chartOptions = { responsive: true, maintainAspectRatio: false, scales: { x: { title: { display: true, text: 'Training Run (Scroll for more)', color: chartTextColor }, ticks: { color: chartTextColor, maxRotation: 45, minRotation: 45 }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }, y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentage (%)', color: chartTextColor }, ticks: { color: chartTextColor, callback: value => value + '%' }, grid: { color: 'rgba(255, 255, 255, 0.1)' } } }, plugins: { legend: { labels: { color: chartTextColor } }, title: { display: false } } };
+                    new Chart(barChartCanvas, { type: 'bar', data: { labels: labels, datasets: [{ label: 'Accuracy (%)', data: accuracyData, backgroundColor: 'rgba(74, 144, 226, 0.7)' }] }, options: { ...chartOptions } });
+                    new Chart(document.getElementById('modelPerformanceLineChart'), { type: 'line', data: { labels: labels, datasets: [ { label: 'Hit Rate (%)', data: hitRateData, borderColor: 'rgba(39, 174, 96, 1)', backgroundColor: 'rgba(39, 174, 96, 0.3)', fill: true, tension: 0.1 }, { label: 'Miss Rate (%)', data: missRateData, borderColor: 'rgba(192, 57, 43, 1)', backgroundColor: 'rgba(192, 57, 43, 0.3)', fill: true, tension: 0.1 } ] }, options: { ...chartOptions } });
+                } else { showMessageInContainer(barChartCanvas, 'No HIT/MISS records to plot.'); }
+            } else { showMessageInContainer(barChartCanvas, 'No performance data to plot.'); }
+        }
+
+        // --- Data Distribution Chart ---
+        const distChartCanvas = document.getElementById('dataDistributionChart');
+        if (distChartCanvas) {
+            let distData; try { distData = JSON.parse(document.getElementById('distribution-data').textContent || '{}'); } catch (e) { distData = {}; }
+            if (Object.keys(distData).length > 0) {
+                new Chart(distChartCanvas, { type: 'doughnut', data: { labels: Object.keys(distData), datasets: [{ label: 'Count', data: Object.values(distData), backgroundColor: [ 'rgba(74, 144, 226, 0.8)', 'rgba(80, 227, 194, 0.8)', 'rgba(245, 166, 35, 0.8)', 'rgba(208, 2, 27, 0.8)', 'rgba(189, 16, 224, 0.8)', 'rgba(126, 211, 33, 0.8)', 'rgba(255, 99, 132, 0.8)', 'rgba(54, 162, 235, 0.8)', 'rgba(255, 206, 86, 0.8)', 'rgba(75, 192, 192, 0.8)', 'rgba(153, 102, 255, 0.8)', 'rgba(255, 159, 64, 0.8)' ], borderColor: 'rgba(255, 255, 255, 0.1)', borderWidth: 1 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: chartTextColor, font: { size: 14 } } } } } });
+            } else { showMessageInContainer(distChartCanvas, 'No dataset found. Please train the model.'); }
+        }
+
+        // --- Alpha Drift Chart Script ---
+        const alphaDriftCanvas = document.getElementById('alphaDriftChart');
+        if (alphaDriftCanvas) {
+            let alphaData;
+            try { alphaData = JSON.parse(document.getElementById('alpha-drift-data').textContent || '[]'); } catch (e) { alphaData = []; }
+
+            if (alphaData.length > 0) {
+                const labels = alphaData.map(item => new Date(item[0].replace(' ', 'T') + 'Z').toLocaleString());
+                const data = alphaData.map(item => item[1]);
+
+                new Chart(alphaDriftCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Best Alpha Value', data: data,
+                            borderColor: 'rgba(241, 196, 15, 1)', backgroundColor: 'rgba(241, 196, 15, 0.3)',
+                            fill: true, tension: 0.1, pointRadius: 5, pointBackgroundColor: 'rgba(241, 196, 15, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        scales: {
+                            x: { title: { display: true, text: 'Training Run', color: chartTextColor }, ticks: { color: chartTextColor }, grid: { color: 'rgba(255, 255, 255, 0.1)' } },
+                            y: { beginAtZero: true, max: 1.0, title: { display: true, text: 'Alpha Value', color: chartTextColor }, ticks: { color: chartTextColor }, grid: { color: 'rgba(255, 255, 255, 0.1)' } }
+                        },
+                        plugins: { legend: { display: false }, title: { display: false } }
+                    }
+                });
+            } else {
+                showMessageInContainer(alphaDriftCanvas, "No alpha parameter data found. Train the model to see the drift.");
+            }
+        }
+    });
+    </script>
+</body>
+</html>
